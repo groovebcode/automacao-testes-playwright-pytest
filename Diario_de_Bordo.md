@@ -2,7 +2,7 @@
 
 ## 21/12/2026 (Segunda) — 2 horas
 
-**Horas trabalhadas:** em andamento
+**Horas trabalhadas:** 2 horas
 
 **O que foi feito:**
 
@@ -44,4 +44,41 @@
 * No `SetEnvironmentVariable(..., "User")`, o terceiro parâmetro representa o escopo da variável no Windows, e não o nome da conta do usuário.
 * Em Python/Playwright, expressões regulares em asserções como `to_have_title` precisam ser compiladas com `re.compile(...)` (não existe literal `/.../` como no JavaScript).
 * Asserções com texto exato ficam sensíveis a mudanças de copy no site alvo; usar regex parcial ou checar por `level=1` aumenta a resiliência.
-* Próximo passo: versionar as correções seguindo Conventional Commits (ex.: `test(home): corrige sintaxe de regex e atualiza texto do heading esperado`) e avançar para novos casos de teste.
+* Próximo passo: avançar para o POM simples concreto (`HomePage`) e novos casos de teste no dia 22/12.
+
+---
+
+## 22/12/2026 (Terça) — 4 horas
+
+**Horas trabalhadas:** 4 horas
+
+**O que foi feito:**
+
+* Criação do Page Object concreto `pages/home_page.py` com a classe `HomePage(BasePage)`, centralizando localizadores (`main_heading`, `docs_link`, `get_started_link`) e métodos (`open`, `get_main_heading_text`, `is_main_heading_visible`, `click_docs`).
+* Refatoração de `tests/test_home.py` para consumir `HomePage` em vez de acessar `page` diretamente, mantendo a validação de título com `re.compile`.
+* Ampliação/ajuste da suíte para 4 testes básicos passando:
+  * `test_abrir_site_e_verificar_titulo`
+  * `test_heading_principal_visivel`
+  * `test_heading_principal_tem_texto_esperado`
+  * `test_link_docs_visivel_e_navegacao`
+* Revisão do `conftest.py`: mantida a sobrescrita de `browser_context_args` (viewport `1280x720` e locale `pt-BR`) aproveitando as fixtures nativas do `pytest-playwright`.
+* Confirmação dos `__init__.py` em `pages/` e `tests/` e criação de `utils/__init__.py`.
+* Configuração do `.gitignore` para excluir `.venv/`, caches (`__pycache__/`, `.pytest_cache/`) e relatórios gerados (`report.html`, `last_report.html`).
+* Execução completa de `pytest -v`: **4 passed in 3.27s** no Chromium, com geração automática de `report.html`.
+* Commit realizado: `feat: add simple POM structure with HomePage and 4 passing basic tests`.
+
+**Problemas encontrados e soluções:**
+
+* **Problema 1 (Dúvida sobre possível conflito no `conftest.py` com o `pytest-playwright`):** Havia receio de que a fixture `browser_context_args` estivesse sobrescrevendo ou conflitando com as fixtures internas do plugin.
+  * **Como resolveu:** Confirmado que a função apenas faz merge (`**browser_context_args`) com os argumentos padrão do contexto; as fixtures `browser`, `context` e `page` continuam sendo fornecidas pelo plugin, sem necessidade de fixtures manuais.
+
+* **Problema 2 (Relatórios HTML aparecendo na raiz do projeto — `report.html` e `last_report.html`):** Os arquivos gerados a cada execução poderiam poluir o versionamento no Git.
+  * **Como resolveu:** Adicionou ambos os arquivos (e eventuais pastas de relatório/cache) ao `.gitignore`, entendendo que são artefatos de execução e não código-fonte.
+
+**Aprendizados / Observações:**
+
+* Page Object Model (POM): localizadores e ações da página devem ficar encapsulados na classe Page; asserções (`expect`/`assert`) permanecem somente nos arquivos de teste.
+* `HomePage(BasePage)` reaproveita métodos genéricos (`navigate`, `get_title`, `wait_for_load`) e concentra os elementos específicos da página inicial.
+* Com `pytest-playwright`, não se deve declarar fixtures manuais de `browser` ou `page`; apenas customizar `browser_context_args` / `browser_type_launch_args` quando necessário.
+* Relatórios HTML do `pytest-html` são evidências voláteis de execução; devem ser ignorados pelo Git.
+* Próximo passo (23/12): criar testes de formulário e busca, refinar seletores (roles, labels, `data-testid`) e expandir os Page Objects conforme necessidade.
