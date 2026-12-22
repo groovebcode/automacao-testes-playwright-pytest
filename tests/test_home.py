@@ -1,20 +1,40 @@
 from playwright.sync_api import Page, expect
-from pages.base_page import BasePage
+from pages.home_page import HomePage
 import re
 
 
 def test_abrir_site_e_verificar_titulo(page: Page):
-    """Primeiro teste: abre o site e verifica o título."""
-    base = BasePage(page)
-    base.navigate("https://playwright.dev/")
+    """Teste 1: abre o site e verifica o título usando HomePage."""
+    home = HomePage(page)
+    home.open()
 
-    # Verifica que o título contém "Playwright"
-    #expect(page).to_have_title(/Playwright/)
     expect(page).to_have_title(re.compile(r"Playwright"))
 
-    # Verificação extra: o heading principal está visível - forma especifica, por texto
-    #expect(page.get_by_role("heading", name="Playwright enables reliable web automation for testing, scripting, and AI agents.")).to_be_visible()
-    
-    #Verificação extra: o heading principal está visível - forma genérica, por heading
-    heading = page.get_by_role("heading", level=1)
-    expect(heading).to_be_visible()
+
+def test_heading_principal_visivel(page: Page):
+    """Teste 2: o heading principal está visível."""
+    home = HomePage(page)
+    home.open()
+
+    expect(home.main_heading).to_be_visible()
+
+
+def test_heading_principal_tem_texto_esperado(page: Page):
+    """Teste 3: valida o texto do heading principal."""
+    home = HomePage(page)
+    home.open()
+
+    texto = home.get_main_heading_text()
+    assert "Playwright" in texto
+    assert len(texto.strip()) > 0
+
+
+def test_link_docs_visivel_e_navegacao(page: Page):
+    """Teste 4: link Docs visível e leva para a documentação."""
+    home = HomePage(page)
+    home.open()
+
+    expect(home.docs_link).to_be_visible()
+    home.click_docs()
+
+    expect(page).to_have_url(re.compile(r"/docs/"))

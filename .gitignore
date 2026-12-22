@@ -16,6 +16,7 @@ dist/
 # pytest / reports
 .pytest_cache/
 report.html
+last_report.html
 assets/
 
 # IDE
