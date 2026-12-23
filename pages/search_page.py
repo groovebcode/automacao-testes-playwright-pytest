@@ -12,8 +12,10 @@ class SearchPage(BasePage):
         self.search_input = page.get_by_role("searchbox", name="Search")
         self.results = page.locator(".DocSearch-Hit")
         #self.no_results_message = page.get_by_text("No results for")
-        self.no_results_message = page.locator(".DocSearch-NoResults, .DocSearch-Title").filter(
-            has_text=re.compile(r"no results", re.I)
+        self.no_results_message = (
+            page.locator(".DocSearch-NoResults .DocSearch-Title")
+            .filter(has_text=re.compile(r"no results", re.I))
+            .first
         )
 
     def open_search(self):
