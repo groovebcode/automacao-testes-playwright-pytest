@@ -1,5 +1,6 @@
 from playwright.sync_api import Page
 from pages.base_page import BasePage
+import re
 
 
 class SearchPage(BasePage):
@@ -10,7 +11,10 @@ class SearchPage(BasePage):
         self.search_button = page.get_by_role("button", name="Search")
         self.search_input = page.get_by_role("searchbox", name="Search")
         self.results = page.locator(".DocSearch-Hit")
-        self.no_results_message = page.get_by_text("No results for")
+        #self.no_results_message = page.get_by_text("No results for")
+        self.no_results_message = page.locator(".DocSearch-NoResults, .DocSearch-Title").filter(
+            has_text=re.compile(r"no results", re.I)
+        )
 
     def open_search(self):
         self.search_button.click()
