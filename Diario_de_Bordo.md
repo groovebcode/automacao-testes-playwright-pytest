@@ -82,3 +82,34 @@
 * Com `pytest-playwright`, não se deve declarar fixtures manuais de `browser` ou `page`; apenas customizar `browser_context_args` / `browser_type_launch_args` quando necessário.
 * Relatórios HTML do `pytest-html` são evidências voláteis de execução; devem ser ignorados pelo Git.
 * Próximo passo (23/12): criar testes de formulário e busca, refinar seletores (roles, labels, `data-testid`) e expandir os Page Objects conforme necessidade.
+
+---
+
+## 23/12/2026 (Quarta) — 4 horas
+
+**Horas trabalhadas:** 4 horas
+
+**O que foi feito:**
+
+* Criação do Page Object `pages/search_page.py` (`SearchPage(BasePage)`) para a busca do `playwright.dev`, usando seletores baseados em `role` (`get_by_role`) e `re` para resultados e estado vazio.
+* Criação da suíte `tests/test_search.py` cobrindo busca com termo válido (`test_busca_com_termo_valido`) e busca sem resultados (`test_busca_sem_resultados`).
+* Criação do Page Object `pages/form_page.py` (`FormPage(BasePage)`) com formulário HTML local de demonstração e seletores semânticos (`get_by_label`, `get_by_role`, `get_by_test_id`).
+* Criação da suíte `tests/test_form.py` cobrindo envio válido (`test_envio_formulario_valido`) e validação de campos obrigatórios vazios (`test_envio_formulario_campos_vazios`).
+* Execução completa de `pytest` no `.venv`: **8 passed in 5.40s** no Chromium, com geração de `report.html`.
+* Commit das alterações de código/testes separado do Diário de Bordo (`test(search-form): add search and form suites and fix empty results locator` / alterações em `search_page.py`).
+
+**Problemas encontrados e soluções:**
+
+* **Problema 1 (`test_search.py` criado inicialmente dentro de `pages/` e bloqueado para remoção):** O arquivo acabou duplicado em `pages/` e `tests/`, e o Windows impediu a exclusão/movimentação normal.
+  * **Como resolveu:** Confirmou a cópia válida em `tests/test_search.py` e removeu `pages/test_search.py` via PowerShell com `Remove-Item -Force`.
+
+* **Problema 2 (*Strict mode violation* em `test_busca_sem_resultados`):** O locator `page.locator(".DocSearch-NoResults, .DocSearch-Title").filter(...)` casou com 2 elementos simultâneos no modal do DocSearch (container e título interno), falhando no `expect(...).to_be_visible()`.
+  * **Como resolveu:** Ajustou o locator em `pages/search_page.py` para o seletor aninhado `.DocSearch-NoResults .DocSearch-Title` com `.filter(...)` e `.first` (após importar `re` corretamente).
+
+**Aprendizados / Observações:**
+
+* No Playwright, `expect().to_be_visible()` exige unicidade em *strict mode*; seletores com vírgula ou muito amplos aumentam o risco de colisão em modais de terceiros.
+* Usar um formulário HTML local em `FormPage` evita *flakiness* de rede externa e mantém o escopo de testes de formulário determinístico.
+* Separar o commit das alterações de scripts do commit do `Diario_de_Bordo.md` mantém o histórico mais limpo.
+* Próximo passo (24/12): configurar/refinar relatório HTML (`pytest-html`), adicionar markers (`smoke`, `regression`), melhorar mensagens de asserção e refatorar/revisar o código.
+```[cite: 8, 9, 10, 11]
