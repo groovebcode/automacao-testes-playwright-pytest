@@ -112,4 +112,35 @@
 * Usar um formulário HTML local em `FormPage` evita *flakiness* de rede externa e mantém o escopo de testes de formulário determinístico.
 * Separar o commit das alterações de scripts do commit do `Diario_de_Bordo.md` mantém o histórico mais limpo.
 * Próximo passo (24/12): configurar/refinar relatório HTML (`pytest-html`), adicionar markers (`smoke`, `regression`), melhorar mensagens de asserção e refatorar/revisar o código.
-```[cite: 8, 9, 10, 11]
+
+---
+
+## 24/12/2026 (Quinta) — 3 horas
+
+**Horas trabalhadas:** 3 horas
+
+**O que foi feito:**
+
+* Registro dos markers `smoke` e `regression` no `pytest.ini`.
+* Aplicação dos decorators `@pytest.mark.smoke` e `@pytest.mark.regression` em `tests/test_home.py`, `tests/test_search.py` e `tests/test_form.py`.
+* Validação da execução filtrada com `pytest -m smoke` e `pytest -m regression`.
+* Melhoria nas mensagens de asserção em `tests/test_home.py` para facilitar o diagnóstico em eventuais falhas.
+* Conferência do relatório HTML gerado pelo `pytest-html` (`report.html`) e confirmação de que `report.html` e `last_report.html` permanecem ignorados no `.gitignore`.
+* Revisão dos Page Objects (`base_page.py`, `home_page.py`, `search_page.py` e `form_page.py`): confirmado que não há `try/except` engolindo exceções silenciosamente.
+* Execução completa da suíte dentro do `.venv` com **8/8 testes passando** e `report.html` atualizado.
+* Commit das alterações de markers/testes realizado separado do Diário de Bordo (`feat(tests): add smoke and regression markers`).
+
+**Problemas encontrados e soluções:**
+
+* **Problema 1 (`NameError: name 'pytest' is not defined` na coleta de `test_form.py` e `test_home.py`):** Os decorators `@pytest.mark.*` foram adicionados sem `import pytest` no topo desses arquivos.
+  * **Como resolveu:** Adicionou `import pytest` no topo de `tests/test_form.py` e `tests/test_home.py` e validou novamente com `pytest -m smoke` e `pytest -m regression`.
+
+* **Problema 2 (`fixture 'page' not found` — 8 errors ao rodar `pytest`):** O comando foi executado fora do ambiente virtual (`.venv`), caindo no Python global onde o plugin `pytest-playwright` não está instalado.
+  * **Como resolveu:** Ativou o ambiente virtual (`.\.venv\Scripts\Activate.ps1`) e reexecutou `pytest`, carregando o plugin corretamente e passando 8/8.
+
+**Aprendizados / Observações:**
+
+* Markers funcionam como etiquetas de metadados/filtros para classificar cenários (`smoke` para caminho crítico e verificação rápida; `regression` para fluxos completos e bordas). Eles são registrados no `pytest.ini` e aplicados em `tests/*.py`, nunca nos Page Objects (`pages/*.py`).
+* Sempre conferir o prefixo `(.venv)` no terminal antes de rodar `pytest` para evitar cair no Python global.
+* O `report.html` reflete sempre a **última execução** (filtrada ou completa), por isso é importante rodar `pytest` inteiro ao fechar o dia.
+* Próximo passo (25/12): descanso de Natal (opcional: revisão leve); em 26/12 entram polimento final e `README.md` completo.
