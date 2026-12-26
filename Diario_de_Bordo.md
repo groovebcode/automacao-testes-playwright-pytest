@@ -144,3 +144,34 @@
 * Sempre conferir o prefixo `(.venv)` no terminal antes de rodar `pytest` para evitar cair no Python global.
 * O `report.html` reflete sempre a **última execução** (filtrada ou completa), por isso é importante rodar `pytest` inteiro ao fechar o dia.
 * Próximo passo (25/12): descanso de Natal (opcional: revisão leve); em 26/12 entram polimento final e `README.md` completo.
+
+---
+
+## 25/12/2026 (Sexta) — Descanso (Natal)
+
+**Horas trabalhadas:** 0 horas
+
+* Dia reservado para descanso conforme o roadmap.
+
+---
+
+## 26/12/2026 (Sábado) — 4 horas
+
+**Horas trabalhadas:** 4 horas *(ajuste se necessário)*
+
+**O que foi feito:**
+
+* Revisão e consolidação completa do `README.md`, reunindo datas do projeto, objetivo, stack, estrutura de pastas, instruções de setup (incluindo dicas para Windows / `PLAYWRIGHT_BROWSERS_PATH`), comandos de execução com filtros (`pytest`, `pytest -m smoke`, `pytest -m regression`), funcionamento dos relatórios e aprendizados principais.
+* Execução completa da suíte dentro do `.venv` (`pytest`): **8 passed in 20.92s** no Chromium (`test_form.py`, `test_home.py` e `test_search.py`).
+* Geração e validação do relatório HTML (`report.html` via `pytest-html v4.1.1`), gerado em **26-Dec-2026 às 12:53:25**, confirmando **8 Passed, 0 Failed, 0 Skipped, 0 Errors**.
+* Captura de evidências visuais (prints do terminal e do `report.html`) para composição do portfólio.
+* Revisão completa do `Diario_de_Bordo.md` (registros de 21/12 a 26/12).
+
+**Problemas encontrados e soluções:**
+
+* Nenhum bloqueio técnico relevante na execução final da suíte — todos os 8 testes passaram de primeira dentro do `.venv`.
+
+**Aprendizados / Observações:**
+
+* Manter evidências visuais (prints do terminal e do `report.html`) em uma pasta dedicada no repositório (ex.: `docs/`) e referenciá-las no `README.md` agrega clareza imediata para quem avalia o portfólio.
+* O tempo total acumulado até hoje soma **17 horas** (2h + 4h + 4h + 3h + 4h), pronto para a revisão final do Projeto 1 prevista para o dia 27/12/2026.
